@@ -50,9 +50,13 @@ void PluginProcess::process( SampleType** inBuffer, SampleType** outBuffer, int 
     int writePointer;
     int writtenSamples;
 
-    int recordMax     = _maxRecordBufferSize - 1;
-    int maxBufferPos  = bufferSize - 1;
-    int maxReadOffset = _writePointer + maxBufferPos; // never read beyond the range of the current incoming input
+    // cache the last indices within a single record/processing buffer
+    int recordMax    = _maxRecordBufferSize - 1;
+    int maxBufferPos = bufferSize - 1;
+    
+    // never read beyond the range of the current incoming input
+    // int maxReadOffset = _writePointer + maxBufferPos;
+    int maxReadOffset = ( _writePointer + maxBufferPos ) % _maxRecordBufferSize;
 
     for ( int32 c = 0; c < numInChannels; ++c )
     {
@@ -141,6 +145,8 @@ void PluginProcess::process( SampleType** inBuffer, SampleType** outBuffer, int 
                     r2 = r1;
                     r1 = _randomizer.nextBipolar();
                     state.dither = DITHER_AMPLITUDE * ( r1 - r2 );
+
+                    // update the read pointer
 
                     if ( _reverse ) {
                         if (( readPointer -= incr ) < 0 ) {

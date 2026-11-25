@@ -358,7 +358,11 @@ void PluginProcess::enableReverb( bool enabled )
 
 void PluginProcess::enableReverse( bool enabled )
 {
+    // if ( _reverse == enabled ) {
+    //     return;
+    // }
     _reverse = enabled;
+    // syncFilterPointers();
 }
 
 /* other */
