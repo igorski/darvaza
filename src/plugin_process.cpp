@@ -247,8 +247,8 @@ void PluginProcess::clearRecordBuffer()
 
 void PluginProcess::setResampleRate( float value )
 {
-    // float scaledAmount = Calc::scale( value, 1.f, _maxDownSample - 1.f ) + 1.f;
-    float scaledAmount = normalisedToDownSampleAmount( value );
+    float scaledAmount = Calc::scale( value, 1.f, _maxDownSample - 1.f ) + 1.f;
+    // float scaledAmount = normalisedToDownSampleAmount( value );
     
     // no change in either resample rate or host sample rate value
     // no need to trigger changes
