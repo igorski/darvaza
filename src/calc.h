@@ -103,6 +103,13 @@ namespace Calc {
         return value + valueToRoundTo - resto;
     }
 
+    // inverts a 0 - 1 normalized min-to-max value to have 0 be the max and 1 the min
+
+    inline float inverseNormalize( float value )
+    {
+        return ( 1.f - value ) / 1.f;
+    }
+
     // convenience method to scale given value and its expected maxValue against
     // an arbitrary range (defined by maxCompareValue in relation to maxValue)
 

@@ -347,6 +347,7 @@ tresult PLUGIN_API PluginController::getParamStringByValue( ParamID tag, ParamVa
 {
     char text[ 32 ];
     float tmpValue;
+
     // these controls are floating point values in 0 - 1 range, we can
     // simply read the normalized value which is in the same range
     switch ( tag )
@@ -355,7 +356,6 @@ tresult PLUGIN_API PluginController::getParamStringByValue( ParamID tag, ParamVa
 // --- AUTO-GENERATED GETPARAM START
 
         case kOddSpeedId:
-
             tmpValue = Igorski::Calc::gateSubdivision( valueNormalized );
             if ( tmpValue <= 0.5f ) {
                 snprintf( text, sizeof( text ), "%.d measures", static_cast<int>( 1.f / tmpValue ));
@@ -372,7 +372,6 @@ tresult PLUGIN_API PluginController::getParamStringByValue( ParamID tag, ParamVa
             return kResultTrue;
 
         case kEvenSpeedId:
-
             tmpValue = Igorski::Calc::gateSubdivision( valueNormalized );
             if ( tmpValue <= 0.5f ) {
                 snprintf( text, sizeof( text ), "%.d measures", static_cast<int>( 1.f / tmpValue ));
@@ -407,12 +406,24 @@ tresult PLUGIN_API PluginController::getParamStringByValue( ParamID tag, ParamVa
             return kResultTrue;
 
         case kResampleRateId:
-            snprintf( text, sizeof( text ), "%.2d Hz", static_cast<int>(( _sampleRate - Igorski::VST::MIN_SAMPLE_RATE ) * abs( valueNormalized - 1.f )) + static_cast<int>( Igorski::VST::MIN_SAMPLE_RATE ));
+            snprintf(
+                text, sizeof( text ), "%.2d Hz",
+                static_cast<int>(
+                    ( _sampleRate - Igorski::VST::MIN_SAMPLE_RATE ) * abs( valueNormalized - 1.f )
+                ) + static_cast<int>( Igorski::VST::MIN_SAMPLE_RATE )
+            );
             Steinberg::UString( string, 128 ).fromAscii( text );
             return kResultTrue;
 
         case kPlaybackRateId:
-            snprintf( text, sizeof( text ), "%.2d %%", static_cast<int>(( abs( valueNormalized - 1.f ) * ( 100.f * Igorski::VST::MIN_PLAYBACK_SPEED )) + ( Igorski::VST::MIN_PLAYBACK_SPEED * 100.f )));
+            snprintf(
+                text, sizeof( text ), "%d %%",
+                static_cast<int>(
+                    std::round(
+                        ( Igorski::VST::MIN_PLAYBACK_SPEED * 100.0 ) + ( 1.0 - valueNormalized )
+                        * ( 100. - Igorski::VST::MIN_PLAYBACK_SPEED * 100.0 ))
+                )
+            );
             Steinberg::UString( string, 128 ).fromAscii( text );
             return kResultTrue;
 
@@ -432,7 +443,7 @@ tresult PLUGIN_API PluginController::getParamStringByValue( ParamID tag, ParamVa
             return kResultTrue;
 
         case kBitDepthId:
-            snprintf( text, sizeof( text ), "%.d Bits", static_cast<int>( 15 * abs( valueNormalized - 1.f )) + 1 );
+            snprintf( text, sizeof( text ), "%ld Bits", std::lround( 15.0 * ( 1.0 - valueNormalized )) + 1 );
             Steinberg::UString( string, 128 ).fromAscii( text );
             return kResultTrue;
 
@@ -470,21 +481,67 @@ tresult PLUGIN_API PluginController::getParamStringByValue( ParamID tag, ParamVa
 //------------------------------------------------------------------------
 tresult PLUGIN_API PluginController::getParamValueByString( ParamID tag, TChar* string, ParamValue& valueNormalized )
 {
-    /* example, but better to use a custom Parameter as seen in RangeParameter
-    switch (tag)
+    switch ( tag )
     {
-        case kAttackId:
+        case kResampleRateId:
         {
-            Steinberg::UString wrapper ((TChar*)string, -1); // don't know buffer size here!
+            Steinberg::UString wrapper (( TChar* ) string, -1 );
             double tmp = 0.0;
-            if (wrapper.scanFloat (tmp))
+            if ( wrapper.scanFloat( tmp ))
             {
-                valueNormalized = expf( logf( 10.f ) * static_cast<float>( tmp ) / 20.f );
+                tmp = std::clamp( static_cast<float>( tmp ), Igorski::VST::MIN_SAMPLE_RATE, _sampleRate );
+                tmp = ( tmp - Igorski::VST::MIN_SAMPLE_RATE ) / ( _sampleRate - Igorski::VST::MIN_SAMPLE_RATE );
+                
+                // inverse, as a higher value means a lower sample rate and vice versa =)
+                valueNormalized = 1.0f - static_cast<float>( tmp );
+
                 return kResultTrue;
             }
             return kResultFalse;
         }
-    }*/
+        case kBitDepthId:
+        {
+            Steinberg::UString wrapper (( TChar* ) string, -1 );
+            int64 tmp = 0.0;
+            if ( wrapper.scanInt( tmp ))
+            {
+                tmp = std::clamp( static_cast<float>( tmp ), 1.f, 16.f );
+
+                // inverse, as a higher value means a lower bit rate and vice versa =)
+                valueNormalized = ( 16.f - static_cast<float>( tmp )) / ( 16.f - 1.f );
+                return kResultTrue;
+            }
+            return kResultFalse;
+        }
+        case kPlaybackRateId:
+        {
+            Steinberg::UString wrapper (( TChar* ) string, -1 );
+            double tmp = 0.0;
+            if ( wrapper.scanFloat( tmp ))
+            {
+                // clamp user input to valid 50% - 100% range
+                tmp = std::clamp( static_cast<float>( tmp ), 50.f, 100.f );
+                
+                // inverse linear mapping: 100% = 0.0f, 50% = 1.0f
+                valueNormalized = ( 100.f - static_cast<float>( tmp )) / ( 100.f - 50.f );
+                return kResultTrue;
+            }
+            return kResultFalse;
+        }
+        case kHarmonizeId:
+        case kDryMixId:
+        {
+            Steinberg::UString wrapper (( TChar* ) string, -1 );
+            double tmp = 0.0;
+            if ( wrapper.scanFloat( tmp ))
+            {
+                tmp /= 100;
+                valueNormalized = fmax( 0.0, fmin( 1.0, tmp ));
+                return kResultTrue;
+            }
+            return kResultFalse;
+        }
+    }
     return EditControllerEx1::getParamValueByString( tag, string, valueNormalized );
 }
 
