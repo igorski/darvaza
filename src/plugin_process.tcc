@@ -184,7 +184,16 @@ void PluginProcess::process( SampleType** inBuffer, SampleType** outBuffer, int 
 
         // 3. run the pre mix effects that require no sample accurate property updates
 
-        bitCrusher.process( channelPreMixBuffer, bufferSize );
+        if ( bitCrusher.isActive() ) {
+            std::memcpy( _scratchBuffer, channelPreMixBuffer, bufferSize * sizeof( float ));
+
+            bitCrusher.process( channelPreMixBuffer, bufferSize );
+
+            float maxBoost = bitCrusher.getBits() <= 2 ? 0.5f : 4.0f;
+
+            // apply make-up gain to keep volume balanced between non-bit crushed scratch buffer and crushed pre mix buffer
+            _makeUpGainProcessors[ c ].apply( _scratchBuffer, channelPreMixBuffer, bufferSize, maxBoost );
+        }
 
         // 4. apply gate and mix the input and processed mix buffer into the output buffer
 
