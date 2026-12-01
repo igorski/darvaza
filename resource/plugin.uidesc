@@ -14,130 +14,141 @@
 
         <!-- Odd channel speed -->
         <view
+              min-value="0.f" max-value="1.f" default-value="0.35f"
               control-tag="Unit1::oddSpeedParam" class="CKnob" origin="217, 157" size="70, 70"
               angle-range="270" angle-start="135" autosize="right top"
               background-offset="0, 0" circle-drawing="true" corona-color="#e20000" corona-dash-dot="false"
               corona-drawing="true" corona-from-center="false" corona-inset="5" corona-inverted="false"
-              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0" default-value="0.35f"
-              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor" max-value="1.f"
-              min-value="0.f" mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
+              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0"
+              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor"
+              mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
               value-inset="5" wants-focus="true" wheel-inc-value="0.1" zoom-factor="1.5"
         />
 
         <!-- Even channel speed -->
         <view
+              min-value="0.f" max-value="1.f" default-value="1.f"
               control-tag="Unit1::evenSpeedParam" class="CKnob" origin="310, 157" size="70, 70"
               angle-range="270" angle-start="135" autosize="right top"
               background-offset="0, 0" circle-drawing="true" corona-color="#e20000" corona-dash-dot="false"
               corona-drawing="true" corona-from-center="false" corona-inset="5" corona-inverted="false"
-              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0" default-value="1.f"
-              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor" max-value="1.f"
-              min-value="0.f" mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
+              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0"
+              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor"
+              mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
               value-inset="5" wants-focus="true" wheel-inc-value="0.1" zoom-factor="1.5"
         />
 
         <!-- Link gates -->
         <view
+              min-value="0" max-value="1" default-value="1"
               control-tag="Unit1::linkGatesParam" class="CCheckBox" origin="290, 246" size="25, 40"
               autosize-to-fit="false"
               background-offset="0, 0" boxfill-color="#1f0f13" autosize="bottom"
               boxframe-color="#1f0f13" checkmark-color="#e20000"
-              default-value="1" draw-crossbox="true" font="~ NormalFontSmall" font-color="#e20000" frame-width="1"
-              max-value="1" min-value="0" mouse-enabled="true" opacity="1" round-rect-radius="0"
+              draw-crossbox="true" font="~ NormalFontSmall" font-color="#e20000" frame-width="1"
+              mouse-enabled="true" opacity="1" round-rect-radius="0"
               title="" transparent="false" wants-focus="true" wheel-inc-value="0.1"
         />
 
         <!-- Door -->
         <view
+              min-value="0.f" max-value="1.f" default-value="0.f"
               control-tag="Unit1::waveformParam" class="CKnob" origin="261, 295" size="70, 70"
               angle-range="270" angle-start="135" autosize="right top"
               background-offset="0, 0" circle-drawing="true" corona-color="#e20000" corona-dash-dot="false"
               corona-drawing="true" corona-from-center="false" corona-inset="5" corona-inverted="false"
-              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0" default-value="0.f"
-              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor" max-value="1.f"
-              min-value="0.f" mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
+              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0"
+              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor"
+              mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
               value-inset="5" wants-focus="true" wheel-inc-value="0.1" zoom-factor="1.5"
         />
 
         <!-- Regret -->
         <view
+              min-value="0.f" max-value="1.f" default-value="0.f"
               control-tag="Unit1::resampleRateParam" class="CKnob" origin="481, 158" size="70, 70"
               angle-range="270" angle-start="135" autosize="right top"
               background-offset="0, 0" circle-drawing="true" corona-color="#e20000" corona-dash-dot="false"
               corona-drawing="true" corona-from-center="false" corona-inset="5" corona-inverted="false"
-              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0" default-value="0.f"
-              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor" max-value="1.f"
-              min-value="0.f" mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
+              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0"
+              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor"
+              mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
               value-inset="5" wants-focus="true" wheel-inc-value="0.1" zoom-factor="1.5"
         />
 
         <!-- Sorrow -->
         <view
+              min-value="0.f" max-value="1.f" default-value="0.f"
               control-tag="Unit1::playbackRateParam" class="CKnob" origin="481, 309" size="70, 70"
               angle-range="270" angle-start="135" autosize="right top"
               background-offset="0, 0" circle-drawing="true" corona-color="#e20000" corona-dash-dot="false"
               corona-drawing="true" corona-from-center="false" corona-inset="5" corona-inverted="false"
-              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0" default-value="0.f"
-              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor" max-value="1.f"
-              min-value="0.f" mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
+              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0"
+              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor"
+              mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
               value-inset="5" wants-focus="true" wheel-inc-value="0.1" zoom-factor="1.5"
         />
 
         <!-- Dwell -->
         <view
+              min-value="0" max-value="1" default-value="0"
               control-tag="Unit1::reverbParam" class="CCheckBox" origin="215, 414" size="70, 70"
               autosize-to-fit="false"
               background-offset="0, 0" boxfill-color="#1f0f13" autosize="bottom"
               boxframe-color="#1f0f13" checkmark-color="#e20000"
-              default-value="0" draw-crossbox="true" font="~ NormalFontSmall" font-color="#e20000" frame-width="1"
-              max-value="1" min-value="0" mouse-enabled="true" opacity="1" round-rect-radius="0"
+              draw-crossbox="true" font="~ NormalFontSmall" font-color="#e20000" frame-width="1"
+              mouse-enabled="true" opacity="1" round-rect-radius="0"
               title="" transparent="false" wants-focus="true" wheel-inc-value="0.1"
         />
 
         <!-- Weep -->
         <view
+              min-value="0" max-value="1" default-value="0"
               control-tag="Unit1::harmonizeParam" class="CKnob" origin="336, 439" size="70, 70"
               angle-range="270" angle-start="135" autosize="right top"
               background-offset="0, 0" circle-drawing="true" corona-color="#e20000" corona-dash-dot="false"
               corona-drawing="true" corona-from-center="false" corona-inset="5" corona-inverted="false"
-              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0" default-value="0"
-              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor" max-value="1"
-              min-value="0" mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
+              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0"
+              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor"
+              mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
               value-inset="5" wants-focus="true" wheel-inc-value="0.1" zoom-factor="1.5"
         />
 
         <!-- Recast -->
         <view
+              min-value="0" max-value="1" default-value="0"
               control-tag="Unit1::reverseParam" class="CCheckBox" origin="215, 466" size="70, 70"
               autosize-to-fit="false"
               background-offset="0, 0" boxfill-color="#1f0f13" autosize="bottom"
               boxframe-color="#1f0f13" checkmark-color="#e20000"
-              default-value="0" draw-crossbox="true" font="~ NormalFontSmall" font-color="#e20000" frame-width="1"
-              max-value="1" min-value="0" mouse-enabled="true" opacity="1" round-rect-radius="0"
+              draw-crossbox="true" font="~ NormalFontSmall" font-color="#e20000" frame-width="1"
+              mouse-enabled="true" opacity="1" round-rect-radius="0"
               title="" transparent="false" wants-focus="true" wheel-inc-value="0.1"
         />
 
         <!-- Randomize closing speed -->
         <view
+              min-value="0" max-value="1" default-value="0"
               control-tag="Unit1::randomSpeedParam" class="CKnob" origin="48, 309" size="70, 70"
               angle-range="270" angle-start="135" autosize="right top"
               background-offset="0, 0" circle-drawing="true" corona-color="#e20000" corona-dash-dot="false"
               corona-drawing="true" corona-from-center="false" corona-inset="5" corona-inverted="false"
-              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0" default-value="0"
-              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor" max-value="1"
-              min-value="0" mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
+              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0"
+              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor" 
+              mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
               value-inset="5" wants-focus="true" wheel-inc-value="0.1" zoom-factor="1.5"
         />
 
         <!-- Entry -->
         <view
+              min-value="0.f" max-value="1.f" default-value="0.f"
               control-tag="Unit1::dryMixParam" class="CKnob" origin="48, 158" size="70, 70"
               angle-range="270" angle-start="135" autosize="right top"
               background-offset="0, 0" circle-drawing="true" corona-color="#e20000" corona-dash-dot="false"
               corona-drawing="true" corona-from-center="false" corona-inset="5" corona-inverted="false"
-              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0" default-value="0.f"
-              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor" max-value="1.f"
-              min-value="0.f" mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
+              corona-line-cap-butt="false" corona-outline="true" corona-outline-width-add="0"
+              handle-color="#e20000" handle-line-width="7" handle-shadow-color="~ GreyCColor"
+              mouse-enabled="true" opacity="1" skip-handle-drawing="true" transparent="false"
               value-inset="5" wants-focus="true" wheel-inc-value="0.1" zoom-factor="1.5"
         />
 

@@ -1,7 +1,7 @@
 /**
  * The MIT License (MIT)
  *
- * Copyright (c) 2020-2024 Igor Zinken - https://www.igorski.nl
+ * Copyright (c) 2020-2026 Igor Zinken - https://www.igorski.nl
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
@@ -32,12 +32,11 @@
 #include "pluginterfaces/vst/ivstevents.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include "pluginterfaces/vst/vstpresetkeys.h"
+#include "base/source/fstreamer.h"
 
 #include <stdio.h>
 
 namespace Igorski {
-
-float VST::SAMPLE_RATE = 44100.f; // updated in setupProcessing()
 
 //------------------------------------------------------------------------
 // Plugin Implementation
@@ -50,7 +49,7 @@ Darvaza::Darvaza()
     // register its editor class (the same as used in vstentry.cpp)
     setControllerClass( VST::PluginControllerUID );
 
-    pluginProcess = new PluginProcess( 2 );
+    pluginProcess = new PluginProcess( 2, VST::DEFAULT_SAMPLE_RATE, VST::DEFAULT_BUFFER_SIZE );
 }
 
 //------------------------------------------------------------------------
@@ -86,14 +85,20 @@ tresult PLUGIN_API Darvaza::terminate()
     return AudioEffect::terminate();
 }
 
-//------------------------------------------------------------------------
-tresult PLUGIN_API Darvaza::setActive (TBool state)
+tresult PLUGIN_API Darvaza::setActive( TBool state )
 {
-    if (state)
+    if ( state ) {
+        Steinberg::Vst::IMessage* msg = allocateMessage();
+        if ( msg ) {
+            msg->setMessageID( "setSampleRate" );
+            msg->getAttributes()->setFloat( "sampleRate", processSetup.sampleRate );
+            sendMessage( msg );
+            msg->release();
+        }
         sendTextMessage( "Darvaza::setActive (true)" );
-    else
+    } else {
         sendTextMessage( "Darvaza::setActive (false)" );
-
+    }
     // reset output level meter
     // outputGainOld = 0.f;
 
@@ -129,62 +134,62 @@ tresult PLUGIN_API Darvaza::process( ProcessData& data )
 
                     case kOddSpeedId:
                         if ( paramQueue->getPoint( numPoints - 1, sampleOffset, value ) == kResultTrue )
-                            fOddSpeed = ( float ) value;
+                            fOddSpeed = static_cast<float>( value );
                         break;
 
                     case kEvenSpeedId:
                         if ( paramQueue->getPoint( numPoints - 1, sampleOffset, value ) == kResultTrue )
-                            fEvenSpeed = ( float ) value;
+                            fEvenSpeed = static_cast<float>( value );
                         break;
 
                     case kLinkGatesId:
                         if ( paramQueue->getPoint( numPoints - 1, sampleOffset, value ) == kResultTrue )
-                            fLinkGates = ( float ) value;
+                            fLinkGates = static_cast<float>( value );
                         break;
 
                     case kWaveformId:
                         if ( paramQueue->getPoint( numPoints - 1, sampleOffset, value ) == kResultTrue )
-                            fWaveform = ( float ) value;
+                            fWaveform = static_cast<float>( value );
                         break;
 
                     case kResampleRateId:
                         if ( paramQueue->getPoint( numPoints - 1, sampleOffset, value ) == kResultTrue )
-                            fResampleRate = ( float ) value;
+                            fResampleRate = static_cast<float>( value );
                         break;
 
                     case kPlaybackRateId:
                         if ( paramQueue->getPoint( numPoints - 1, sampleOffset, value ) == kResultTrue )
-                            fPlaybackRate = ( float ) value;
+                            fPlaybackRate = static_cast<float>( value );
                         break;
 
                     case kReverbId:
                         if ( paramQueue->getPoint( numPoints - 1, sampleOffset, value ) == kResultTrue )
-                            fReverb = ( float ) value;
+                            fReverb = static_cast<float>( value );
                         break;
 
                     case kHarmonizeId:
                         if ( paramQueue->getPoint( numPoints - 1, sampleOffset, value ) == kResultTrue )
-                            fHarmonize = ( float ) value;
+                            fHarmonize = static_cast<float>( value );
                         break;
 
                     case kReverseId:
                         if ( paramQueue->getPoint( numPoints - 1, sampleOffset, value ) == kResultTrue )
-                            fReverse = ( float ) value;
+                            fReverse = static_cast<float>( value );
                         break;
 
                     case kBitDepthId:
                         if ( paramQueue->getPoint( numPoints - 1, sampleOffset, value ) == kResultTrue )
-                            fBitDepth = ( float ) value;
+                            fBitDepth = static_cast<float>( value );
                         break;
 
                     case kRandomSpeedId:
                         if ( paramQueue->getPoint( numPoints - 1, sampleOffset, value ) == kResultTrue )
-                            fRandomSpeed = ( float ) value;
+                            fRandomSpeed = static_cast<float>( value );
                         break;
 
                     case kDryMixId:
                         if ( paramQueue->getPoint( numPoints - 1, sampleOffset, value ) == kResultTrue )
-                            fDryMix = ( float ) value;
+                            fDryMix = static_cast<float>( value );
                         break;
 
 // --- AUTO-GENERATED PROCESS END
@@ -320,85 +325,60 @@ tresult PLUGIN_API Darvaza::setState( IBStream* state )
 {
     // called when we load a preset, the model has to be reloaded
 
-// --- AUTO-GENERATED SETSTATE START
+    IBStreamer streamer( state, kLittleEndian );
 
     float savedOddSpeed = 0.f;
-    if ( state->read( &savedOddSpeed, sizeof ( float )) != kResultOk )
+    if ( streamer.readFloat( savedOddSpeed ) == false )
         return kResultFalse;
 
     float savedEvenSpeed = 0.f;
-    if ( state->read( &savedEvenSpeed, sizeof ( float )) != kResultOk )
+    if ( streamer.readFloat( savedEvenSpeed ) == false )
         return kResultFalse;
 
     float savedLinkGates = 0.f;
-    if ( state->read( &savedLinkGates, sizeof ( float )) != kResultOk )
+    if ( streamer.readFloat( savedLinkGates ) == false )
         return kResultFalse;
 
     float savedWaveform = 0.f;
-    if ( state->read( &savedWaveform, sizeof ( float )) != kResultOk )
+    if ( streamer.readFloat( savedWaveform ) == false )
         return kResultFalse;
 
     float savedResampleRate = 0.f;
-    if ( state->read( &savedResampleRate, sizeof ( float )) != kResultOk )
+    if ( streamer.readFloat( savedResampleRate ) == false )
         return kResultFalse;
 
     float savedPlaybackRate = 0.f;
-    if ( state->read( &savedPlaybackRate, sizeof ( float )) != kResultOk )
+    if ( streamer.readFloat( savedPlaybackRate ) == false )
         return kResultFalse;
 
     float savedReverb = 0.f;
-    if ( state->read( &savedReverb, sizeof ( float )) != kResultOk )
+    if ( streamer.readFloat( savedReverb ) == false )
         return kResultFalse;
 
     float savedHarmonize = 0.f;
-    if ( state->read( &savedHarmonize, sizeof ( float )) != kResultOk )
+    if ( streamer.readFloat( savedHarmonize ) == false )
         return kResultFalse;
 
     float savedReverse = 0.f;
-    if ( state->read( &savedReverse, sizeof ( float )) != kResultOk )
+    if ( streamer.readFloat( savedReverse ) == false )
         return kResultFalse;
 
     float savedBitDepth = 0.f;
-    if ( state->read( &savedBitDepth, sizeof ( float )) != kResultOk )
+    if ( streamer.readFloat( savedBitDepth ) == false )
         return kResultFalse;
 
     float savedRandomSpeed = 0.f;
-    if ( state->read( &savedRandomSpeed, sizeof ( float )) != kResultOk )
+    if ( streamer.readFloat( savedRandomSpeed ) == false )
         return kResultFalse;
 
     float savedDryMix = 0.f;
-    if ( state->read( &savedDryMix, sizeof ( float )) != kResultOk )
+    if ( streamer.readFloat( savedDryMix ) == false )
         return kResultFalse;
-
-// --- AUTO-GENERATED SETSTATE END
 
     int32 savedBypass = 0;
-    if ( state->read( &savedBypass, sizeof ( int32 )) != kResultOk )
+    if ( streamer.readInt32( savedBypass ) == false )
         return kResultFalse;
 
-#if BYTEORDER == kBigEndian
-
-// --- AUTO-GENERATED SETSTATE SWAP START
-    SWAP_32( savedOddSpeed )
-    SWAP_32( savedEvenSpeed )
-    SWAP_32( savedLinkGates )
-    SWAP_32( savedWaveform )
-    SWAP_32( savedResampleRate )
-    SWAP_32( savedPlaybackRate )
-    SWAP_32( savedReverb )
-    SWAP_32( savedHarmonize )
-    SWAP_32( savedReverse )
-    SWAP_32( savedBitDepth )
-    SWAP_32( savedRandomSpeed )
-    SWAP_32( savedDryMix )
-
-// --- AUTO-GENERATED SETSTATE SWAP END
-
-    SWAP_32( savedBypass );
-
-#endif
-
-// --- AUTO-GENERATED SETSTATE APPLY START
     fOddSpeed = savedOddSpeed;
     fEvenSpeed = savedEvenSpeed;
     fLinkGates = savedLinkGates;
@@ -411,8 +391,6 @@ tresult PLUGIN_API Darvaza::setState( IBStream* state )
     fBitDepth = savedBitDepth;
     fRandomSpeed = savedRandomSpeed;
     fDryMix = savedDryMix;
-
-// --- AUTO-GENERATED SETSTATE APPLY END
 
     _bypass = savedBypass > 0;
 
@@ -456,63 +434,21 @@ tresult PLUGIN_API Darvaza::getState( IBStream* state )
 {
     // here we save the model values
 
-// --- AUTO-GENERATED GETSTATE START
-    float toSaveOddSpeed = fOddSpeed;
-    float toSaveEvenSpeed = fEvenSpeed;
-    float toSaveLinkGates = fLinkGates;
-    float toSaveWaveform = fWaveform;
-    float toSaveResampleRate = fResampleRate;
-    float toSavePlaybackRate = fPlaybackRate;
-    float toSaveReverb = fReverb;
-    float toSaveHarmonize = fHarmonize;
-    float toSaveReverse = fReverse;
-    float toSaveBitDepth = fBitDepth;
-    float toSaveRandomSpeed = fRandomSpeed;
-    float toSaveDryMix = fDryMix;
+    IBStreamer streamer( state, kLittleEndian );
 
-// --- AUTO-GENERATED GETSTATE END
-
-    int32 toSaveBypass = _bypass ? 1 : 0;
-
-#if BYTEORDER == kBigEndian
-
-// --- AUTO-GENERATED GETSTATE SWAP START
-    SWAP_32( toSaveOddSpeed )
-    SWAP_32( toSaveEvenSpeed )
-    SWAP_32( toSaveLinkGates )
-    SWAP_32( toSaveWaveform )
-    SWAP_32( toSaveResampleRate )
-    SWAP_32( toSavePlaybackRate )
-    SWAP_32( toSaveReverb )
-    SWAP_32( toSaveHarmonize )
-    SWAP_32( toSaveReverse )
-    SWAP_32( toSaveBitDepth )
-    SWAP_32( toSaveRandomSpeed )
-    SWAP_32( toSaveDryMix )
-
-// --- AUTO-GENERATED GETSTATE SWAP END
-
-    SWAP_32( toSaveBypass );
-
-#endif
-
-// --- AUTO-GENERATED GETSTATE APPLY START
-    state->write( &toSaveOddSpeed, sizeof( float ));
-    state->write( &toSaveEvenSpeed, sizeof( float ));
-    state->write( &toSaveLinkGates, sizeof( float ));
-    state->write( &toSaveWaveform, sizeof( float ));
-    state->write( &toSaveResampleRate, sizeof( float ));
-    state->write( &toSavePlaybackRate, sizeof( float ));
-    state->write( &toSaveReverb, sizeof( float ));
-    state->write( &toSaveHarmonize, sizeof( float ));
-    state->write( &toSaveReverse, sizeof( float ));
-    state->write( &toSaveBitDepth, sizeof( float ));
-    state->write( &toSaveRandomSpeed, sizeof( float ));
-    state->write( &toSaveDryMix, sizeof( float ));
-
-// --- AUTO-GENERATED GETSTATE APPLY END
-
-    state->write( &toSaveBypass, sizeof( int32 ));
+    streamer.writeFloat( fOddSpeed );
+    streamer.writeFloat( fEvenSpeed );
+    streamer.writeFloat( fLinkGates );
+    streamer.writeFloat( fWaveform );
+    streamer.writeFloat( fResampleRate );
+    streamer.writeFloat( fPlaybackRate );
+    streamer.writeFloat( fReverb );
+    streamer.writeFloat( fHarmonize );
+    streamer.writeFloat( fReverse );
+    streamer.writeFloat( fBitDepth );
+    streamer.writeFloat( fRandomSpeed );
+    streamer.writeFloat( fDryMix );
+    streamer.writeInt32( _bypass ? 1 : 0 );
 
     return kResultOk;
 }
@@ -525,7 +461,7 @@ tresult PLUGIN_API Darvaza::setupProcessing( ProcessSetup& newSetup )
     // here we keep a trace of the processing mode (offline,...) for example.
     currentProcessMode = newSetup.processMode;
 
-    VST::SAMPLE_RATE = newSetup.sampleRate;
+    pluginProcess->setHostProperties( newSetup.sampleRate, newSetup.maxSamplesPerBlock );
 
     syncModel();
 
@@ -634,7 +570,7 @@ void Darvaza::syncModel()
     pluginProcess->createGateTables( fWaveform ); // should come before gate speed updates
     pluginProcess->setGateSpeed( fOddSpeed, fEvenSpeed, Calc::toBool( fLinkGates ));
     pluginProcess->randomizeGateSpeed( fRandomSpeed );
-    pluginProcess->bitCrusher->setAmount( fBitDepth );
+    pluginProcess->bitCrusher.setAmount( fBitDepth );
     pluginProcess->setResampleRate( fResampleRate );
     pluginProcess->setPlaybackRate( fPlaybackRate );
     pluginProcess->enableReverse( Calc::toBool( fReverse ));

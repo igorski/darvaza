@@ -1,7 +1,7 @@
 /**
  * The MIT License (MIT)
  *
- * Copyright (c) 2013-2022 Igor Zinken - https://www.igorski.nl
+ * Copyright (c) 2013-2026 Igor Zinken - https://www.igorski.nl
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
@@ -27,7 +27,7 @@ namespace Igorski {
 class BitCrusher {
 
     public:
-        BitCrusher( float amount, float inputMix, float outputMix );
+        BitCrusher( float amount = 8.f, float inputMix = 0.5f, float outputMix = 0.5f );
         ~BitCrusher();
 
         void process( float* inBuffer, int bufferSize );
@@ -38,6 +38,10 @@ class BitCrusher {
 
         inline bool isActive() {
             return _bits != 16;
+        }
+
+        inline int getBits() {
+            return _bits;
         }
 
     private:

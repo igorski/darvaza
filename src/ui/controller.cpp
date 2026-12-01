@@ -1,7 +1,7 @@
 /**
  * The MIT License (MIT)
  *
- * Copyright (c) 2020-2022 Igor Zinken - https://www.igorski.nl
+ * Copyright (c) 2020-2026 Igor Zinken - https://www.igorski.nl
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
@@ -20,9 +20,7 @@
  * IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-#include "../global.h"
 #include "../calc.h"
-#include "../plugin_process.h"
 #include "../paramids.h"
 #include "controller.h"
 #include "uimessagecontroller.h"
@@ -32,6 +30,7 @@
 #include "pluginterfaces/vst/ivstmidicontrollers.h"
 
 #include "base/source/fstring.h"
+#include "base/source/fstreamer.h"
 
 #include "vstgui/uidescription/delegationcontroller.h"
 
@@ -180,105 +179,76 @@ tresult PLUGIN_API PluginController::terminate()
 tresult PLUGIN_API PluginController::setComponentState( IBStream* state )
 {
     // we receive the current state of the component (processor part)
-    if ( state )
-    {
-// --- AUTO-GENERATED SETSTATE START
-
-        float savedOddSpeed = 1.f;
-        if ( state->read( &savedOddSpeed, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedEvenSpeed = 1.f;
-        if ( state->read( &savedEvenSpeed, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedLinkGates = 1.f;
-        if ( state->read( &savedLinkGates, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedWaveform = 1.f;
-        if ( state->read( &savedWaveform, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedResampleRate = 1.f;
-        if ( state->read( &savedResampleRate, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedPlaybackRate = 1.f;
-        if ( state->read( &savedPlaybackRate, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedReverb = 1.f;
-        if ( state->read( &savedReverb, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedHarmonize = 1.f;
-        if ( state->read( &savedHarmonize, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedReverse = 1.f;
-        if ( state->read( &savedReverse, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedBitDepth = 1.f;
-        if ( state->read( &savedBitDepth, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedRandomSpeed = 1.f;
-        if ( state->read( &savedRandomSpeed, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedDryMix = 1.f;
-        if ( state->read( &savedDryMix, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-// --- AUTO-GENERATED SETSTATE END
-
-    int32 savedBypass = 0;
-    if ( state->read( &savedBypass, sizeof( int32 )) != kResultOk )
+    if ( !state )
         return kResultFalse;
 
-#if BYTEORDER == kBigEndian
+    IBStreamer streamer( state, kLittleEndian );
 
-// --- AUTO-GENERATED SETSTATE SWAP START
-     SWAP_32( savedOddSpeed )
-     SWAP_32( savedEvenSpeed )
-     SWAP_32( savedLinkGates )
-     SWAP_32( savedWaveform )
-     SWAP_32( savedResampleRate )
-     SWAP_32( savedPlaybackRate )
-     SWAP_32( savedReverb )
-     SWAP_32( savedHarmonize )
-     SWAP_32( savedReverse )
-     SWAP_32( savedBitDepth )
-     SWAP_32( savedRandomSpeed )
-     SWAP_32( savedDryMix )
+    float savedOddSpeed = 1.f;
+    if ( streamer.readFloat( savedOddSpeed ) == false )
+        return kResultFalse;
+    setParamNormalized( kOddSpeedId, savedOddSpeed );
 
-// --- AUTO-GENERATED SETSTATE SWAP END
+    float savedEvenSpeed = 1.f;
+    if ( streamer.readFloat( savedEvenSpeed ) == false )
+        return kResultFalse;
+    setParamNormalized( kEvenSpeedId, savedEvenSpeed );
 
-    SWAP_32( savedBypass );
+    float savedLinkGates = 1.f;
+    if ( streamer.readFloat( savedLinkGates ) == false )
+        return kResultFalse;
+    setParamNormalized( kLinkGatesId, savedLinkGates );
 
-#endif
-// --- AUTO-GENERATED SETSTATE SETPARAM START
-        setParamNormalized( kOddSpeedId, savedOddSpeed );
-        setParamNormalized( kEvenSpeedId, savedEvenSpeed );
-        setParamNormalized( kLinkGatesId, savedLinkGates );
-        setParamNormalized( kWaveformId, savedWaveform );
-        setParamNormalized( kResampleRateId, savedResampleRate );
-        setParamNormalized( kPlaybackRateId, savedPlaybackRate );
-        setParamNormalized( kReverbId, savedReverb );
-        setParamNormalized( kHarmonizeId, savedHarmonize );
-        setParamNormalized( kReverseId, savedReverse );
-        setParamNormalized( kBitDepthId, savedBitDepth );
-        setParamNormalized( kRandomSpeedId, savedRandomSpeed );
-        setParamNormalized( kDryMixId, savedDryMix );
+    float savedWaveform = 1.f;
+    if ( streamer.readFloat( savedWaveform ) == false )
+        return kResultFalse;
+    setParamNormalized( kWaveformId, savedWaveform );
 
-// --- AUTO-GENERATED SETSTATE SETPARAM END
+    float savedResampleRate = 1.f;
+    if ( streamer.readFloat( savedResampleRate ) == false )
+        return kResultFalse;
+    setParamNormalized( kResampleRateId, savedResampleRate );
 
-        setParamNormalized( kBypassId, savedBypass ? 1 : 0 );
+    float savedPlaybackRate = 1.f;
+    if ( streamer.readFloat( savedPlaybackRate ) == false )
+        return kResultFalse;
+    setParamNormalized( kPlaybackRateId, savedPlaybackRate );
 
-        state->seek( sizeof ( float ), IBStream::kIBSeekCur );
-    }
+    float savedReverb = 1.f;
+    if ( streamer.readFloat( savedReverb ) == false )
+        return kResultFalse;
+    setParamNormalized( kReverbId, savedReverb );
+
+    float savedHarmonize = 1.f;
+    if ( streamer.readFloat( savedHarmonize ) == false )
+        return kResultFalse;
+    setParamNormalized( kHarmonizeId, savedHarmonize );
+
+    float savedReverse = 1.f;
+    if ( streamer.readFloat( savedReverse ) == false )
+        return kResultFalse;
+    setParamNormalized( kReverseId, savedReverse );
+
+    float savedBitDepth = 1.f;
+    if ( streamer.readFloat( savedBitDepth ) == false )
+        return kResultFalse;
+    setParamNormalized( kBitDepthId, savedBitDepth );
+
+    float savedRandomSpeed = 1.f;
+    if ( streamer.readFloat( savedRandomSpeed ) == false )
+        return kResultFalse;
+    setParamNormalized( kRandomSpeedId, savedRandomSpeed );
+
+    float savedDryMix = 1.f;
+    if ( streamer.readFloat( savedDryMix ) == false )
+        return kResultFalse;
+    setParamNormalized( kDryMixId, savedDryMix );
+
+    int32 savedBypass = 0;
+    if ( streamer.readInt32( savedBypass ) == false )
+        return kResultFalse;
+    setParamNormalized( kBypassId, savedBypass ? 1 : 0 );
+
     return kResultOk;
 }
 
@@ -311,41 +281,44 @@ IController* PluginController::createSubController( UTF8StringPtr name,
 //------------------------------------------------------------------------
 tresult PLUGIN_API PluginController::setState( IBStream* state )
 {
-    tresult result = kResultFalse;
+    IBStreamer streamer( state, kLittleEndian );
 
     int8 byteOrder;
-    if (( result = state->read( &byteOrder, sizeof( int8 ))) != kResultTrue )
-        return result;
+	if ( streamer.readInt8( byteOrder ) == false )
+		return kResultFalse;
+	if ( streamer.readRaw( defaultMessageText, 128 * sizeof( TChar )) == false )
+		return kResultFalse;
 
-    if (( result = state->read( defaultMessageText, 128 * sizeof( TChar ))) != kResultTrue )
-        return result;
+	// if the byteorder doesn't match, byte swap the text array ...
+	if ( byteOrder != BYTEORDER ) {
+		for ( int32 i = 0; i < 128; i++ ) {
+			SWAP_16( defaultMessageText[ i ]);
+		}
+	}
 
-    // if the byteorder doesn't match, byte swap the text array ...
-    if ( byteOrder != BYTEORDER )
-    {
-        for ( int32 i = 0; i < 128; i++ )
-            SWAP_16( defaultMessageText[ i ])
-    }
+	// update our editors
+	for ( auto & uiMessageController : uiMessageControllers )
+		uiMessageController->setMessageText( defaultMessageText );
 
-    // update our editors
-    for ( UIMessageControllerList::iterator it = uiMessageControllers.begin (), end = uiMessageControllers.end (); it != end; ++it )
-        ( *it )->setMessageText( defaultMessageText );
-
-    return result;
+	return kResultTrue;
 }
 
 //------------------------------------------------------------------------
 tresult PLUGIN_API PluginController::getState( IBStream* state )
 {
     // here we can save UI settings for example
+	// as we save a Unicode string, we must know the byteorder when setState is called
 
-    // as we save a Unicode string, we must know the byteorder when setState is called
-    int8 byteOrder = BYTEORDER;
-    if ( state->write( &byteOrder, sizeof( int8 )) == kResultTrue )
-    {
-        return state->write( defaultMessageText, 128 * sizeof( TChar ));
-    }
-    return kResultFalse;
+	IBStreamer streamer( state, kLittleEndian );
+
+	int8 byteOrder = BYTEORDER;
+	if ( streamer.writeInt8( byteOrder ) == false )
+		return kResultFalse;
+
+	if ( streamer.writeRaw( defaultMessageText, 128 * sizeof( TChar )) == false )
+		return kResultFalse;
+
+	return kResultTrue;
 }
 
 //------------------------------------------------------------------------
@@ -372,8 +345,9 @@ tresult PLUGIN_API PluginController::setParamNormalized( ParamID tag, ParamValue
 //------------------------------------------------------------------------
 tresult PLUGIN_API PluginController::getParamStringByValue( ParamID tag, ParamValue valueNormalized, String128 string )
 {
-    char text[32];
+    char text[ 32 ];
     float tmpValue;
+
     // these controls are floating point values in 0 - 1 range, we can
     // simply read the normalized value which is in the same range
     switch ( tag )
@@ -382,107 +356,117 @@ tresult PLUGIN_API PluginController::getParamStringByValue( ParamID tag, ParamVa
 // --- AUTO-GENERATED GETPARAM START
 
         case kOddSpeedId:
-
             tmpValue = Igorski::Calc::gateSubdivision( valueNormalized );
             if ( tmpValue <= 0.5f ) {
-                sprintf( text, "%.d measures", ( int ) ( 1.f / tmpValue ));
+                snprintf( text, sizeof( text ), "%.d measures", static_cast<int>( 1.f / tmpValue ));
             } else if ( tmpValue == 1.f ) {
-                sprintf( text, "1 measure" );
+                snprintf( text, sizeof( text ), "1 measure" );
             } else if ( tmpValue == 4.f ) {
-                sprintf( text, "Quarter note" );
+                snprintf( text, sizeof( text ), "Quarter note" );
             } else if ( tmpValue == 8.f || tmpValue == 16.f ) {
-                sprintf( text, "%.fth note", tmpValue );
+                snprintf( text, sizeof( text ), "%.fth note", tmpValue );
             } else {
-                sprintf( text, "1/%.f measure", tmpValue );
+                snprintf( text, sizeof( text ), "1/%.f measure", tmpValue );
             }
             Steinberg::UString( string, 128 ).fromAscii( text );
             return kResultTrue;
 
         case kEvenSpeedId:
-
             tmpValue = Igorski::Calc::gateSubdivision( valueNormalized );
             if ( tmpValue <= 0.5f ) {
-                sprintf( text, "%.d measures", ( int ) ( 1.f / tmpValue ));
+                snprintf( text, sizeof( text ), "%.d measures", static_cast<int>( 1.f / tmpValue ));
             } else if ( tmpValue == 1.f ) {
-                sprintf( text, "1 measure" );
+                snprintf( text, sizeof( text ), "1 measure" );
             } else if ( tmpValue == 4.f ) {
-                sprintf( text, "Quarter note" );
+                snprintf( text, sizeof( text ), "Quarter note" );
             } else if ( tmpValue == 8.f || tmpValue == 16.f ) {
-                sprintf( text, "%.fth note", tmpValue );
+                snprintf( text, sizeof( text ), "%.fth note", tmpValue );
             } else {
-                sprintf( text, "1/%.f measure", tmpValue );
+                snprintf( text, sizeof( text ), "1/%.f measure", tmpValue );
             }
             Steinberg::UString( string, 128 ).fromAscii( text );
             return kResultTrue;
 
         case kLinkGatesId:
-            sprintf( text, "%s", ( valueNormalized == 0 ) ? "Off" : "On" );
+            snprintf( text, sizeof( text ), "%s", ( valueNormalized == 0 ) ? "Off" : "On" );
             Steinberg::UString( string, 128 ).fromAscii( text );
             return kResultTrue;
 
         case kWaveformId:
             if ( valueNormalized >= 0.75f ) {
-                sprintf( text, "Square" );
+                snprintf( text, sizeof( text ), "Square" );
             } else if ( valueNormalized >= 0.5f ) {
-                sprintf( text, "Sawtooth" );
+                snprintf( text, sizeof( text ), "Sawtooth" );
             } else if ( valueNormalized >= 0.25f) {
-                sprintf( text, "Triangle" );
+                snprintf( text, sizeof( text ), "Triangle" );
             } else {
-                sprintf( text, "Sine" );
+                snprintf( text, sizeof( text ), "Sine" );
             }
             Steinberg::UString( string, 128 ).fromAscii( text );
             return kResultTrue;
 
         case kResampleRateId:
-            sprintf( text, "%.2d Hz", ( int ) (( Igorski::VST::SAMPLE_RATE - Igorski::PluginProcess::MIN_SAMPLE_RATE ) * abs( valueNormalized - 1.f )) + ( int ) Igorski::PluginProcess::MIN_SAMPLE_RATE );
+            snprintf(
+                text, sizeof( text ), "%.2d Hz",
+                static_cast<int>(
+                    ( _sampleRate - Igorski::VST::MIN_SAMPLE_RATE ) * abs( valueNormalized - 1.f )
+                ) + static_cast<int>( Igorski::VST::MIN_SAMPLE_RATE )
+            );
             Steinberg::UString( string, 128 ).fromAscii( text );
             return kResultTrue;
 
         case kPlaybackRateId:
-            sprintf( text, "%.2d %%", ( int ) (( abs( valueNormalized - 1.f ) * ( 100.f * Igorski::PluginProcess::MIN_PLAYBACK_SPEED )) + ( Igorski::PluginProcess::MIN_PLAYBACK_SPEED * 100.f )));
+            snprintf(
+                text, sizeof( text ), "%d %%",
+                static_cast<int>(
+                    std::round(
+                        ( Igorski::VST::MIN_PLAYBACK_SPEED * 100.0 ) + ( 1.0 - valueNormalized )
+                        * ( 100. - Igorski::VST::MIN_PLAYBACK_SPEED * 100.0 ))
+                )
+            );
             Steinberg::UString( string, 128 ).fromAscii( text );
             return kResultTrue;
 
         case kReverbId:
-            sprintf( text, "%s", ( valueNormalized == 0 ) ? "Off" : "On" );
+            snprintf( text, sizeof( text ), "%s", ( valueNormalized == 0 ) ? "Off" : "On" );
             Steinberg::UString( string, 128 ).fromAscii( text );
             return kResultTrue;
 
         case kHarmonizeId:
-            sprintf( text, "%.2d %%", ( int ) ( valueNormalized * 100.f ));
+            snprintf( text, sizeof( text ), "%.2d %%", static_cast<int>( valueNormalized * 100.f ));
             Steinberg::UString( string, 128 ).fromAscii( text );
             return kResultTrue;
 
         case kReverseId:
-            sprintf( text, "%s", ( valueNormalized == 0 ) ? "Off" : "On" );
+            snprintf( text, sizeof( text ), "%s", ( valueNormalized == 0 ) ? "Off" : "On" );
             Steinberg::UString( string, 128 ).fromAscii( text );
             return kResultTrue;
 
         case kBitDepthId:
-            sprintf( text, "%.d Bits", ( int ) ( 15 * abs( valueNormalized - 1.f )) + 1 );
+            snprintf( text, sizeof( text ), "%ld Bits", std::lround( 15.0 * ( 1.0 - valueNormalized )) + 1 );
             Steinberg::UString( string, 128 ).fromAscii( text );
             return kResultTrue;
 
         case kRandomSpeedId:
             tmpValue = Igorski::Calc::gateSubdivision( valueNormalized );
             if ( tmpValue <= 0.25f ) {
-                sprintf( text, "Off" );
+                snprintf( text, sizeof( text ), "Off" );
             } else if ( tmpValue <= 0.5f ) {
-                sprintf( text, "%.d measures", ( int ) ( 1.f / tmpValue ));
+                snprintf( text, sizeof( text ), "%.d measures", static_cast<int>( 1.f / tmpValue ));
             } else if ( tmpValue == 1.f ) {
-                sprintf( text, "1 measure" );
+                snprintf( text, sizeof( text ), "1 measure" );
             } else if ( tmpValue == 4.f ) {
-                sprintf( text, "Quarter note" );
+                snprintf( text, sizeof( text ), "Quarter note" );
             } else if ( tmpValue == 8.f || tmpValue == 16.f ) {
-                sprintf( text, "%.fth note", tmpValue );
+                snprintf( text, sizeof( text ), "%.fth note", tmpValue );
             } else {
-                sprintf( text, "1/%.f measure", tmpValue );
+                snprintf( text, sizeof( text ), "1/%.f measure", tmpValue );
             }
             Steinberg::UString( string, 128 ).fromAscii( text );
             return kResultTrue;
 
         case kDryMixId:
-            sprintf( text, "%.2d %%", ( int ) ( valueNormalized * 100.f ));
+            snprintf( text, sizeof( text ), "%.2d %%", static_cast<int>( valueNormalized * 100.f ));
             Steinberg::UString( string, 128 ).fromAscii( text );
             return kResultTrue;
 
@@ -497,22 +481,84 @@ tresult PLUGIN_API PluginController::getParamStringByValue( ParamID tag, ParamVa
 //------------------------------------------------------------------------
 tresult PLUGIN_API PluginController::getParamValueByString( ParamID tag, TChar* string, ParamValue& valueNormalized )
 {
-    /* example, but better to use a custom Parameter as seen in RangeParameter
-    switch (tag)
+    switch ( tag )
     {
-        case kAttackId:
+        case kResampleRateId:
         {
-            Steinberg::UString wrapper ((TChar*)string, -1); // don't know buffer size here!
+            Steinberg::UString wrapper (( TChar* ) string, -1 );
             double tmp = 0.0;
-            if (wrapper.scanFloat (tmp))
+            if ( wrapper.scanFloat( tmp ))
             {
-                valueNormalized = expf (logf (10.f) * (float)tmp / 20.f);
+                tmp = std::clamp( static_cast<float>( tmp ), Igorski::VST::MIN_SAMPLE_RATE, _sampleRate );
+                tmp = ( tmp - Igorski::VST::MIN_SAMPLE_RATE ) / ( _sampleRate - Igorski::VST::MIN_SAMPLE_RATE );
+                
+                // inverse, as a higher value means a lower sample rate and vice versa =)
+                valueNormalized = 1.0f - static_cast<float>( tmp );
+
                 return kResultTrue;
             }
             return kResultFalse;
         }
-    }*/
+        case kBitDepthId:
+        {
+            Steinberg::UString wrapper (( TChar* ) string, -1 );
+            int64 tmp = 0.0;
+            if ( wrapper.scanInt( tmp ))
+            {
+                tmp = std::clamp( static_cast<float>( tmp ), 1.f, 16.f );
+
+                // inverse, as a higher value means a lower bit rate and vice versa =)
+                valueNormalized = ( 16.f - static_cast<float>( tmp )) / ( 16.f - 1.f );
+                return kResultTrue;
+            }
+            return kResultFalse;
+        }
+        case kPlaybackRateId:
+        {
+            Steinberg::UString wrapper (( TChar* ) string, -1 );
+            double tmp = 0.0;
+            if ( wrapper.scanFloat( tmp ))
+            {
+                // clamp user input to valid 50% - 100% range
+                tmp = std::clamp( static_cast<float>( tmp ), 50.f, 100.f );
+                
+                // inverse linear mapping: 100% = 0.0f, 50% = 1.0f
+                valueNormalized = ( 100.f - static_cast<float>( tmp )) / ( 100.f - 50.f );
+                return kResultTrue;
+            }
+            return kResultFalse;
+        }
+        case kHarmonizeId:
+        case kDryMixId:
+        {
+            Steinberg::UString wrapper (( TChar* ) string, -1 );
+            double tmp = 0.0;
+            if ( wrapper.scanFloat( tmp ))
+            {
+                tmp /= 100;
+                valueNormalized = fmax( 0.0, fmin( 1.0, tmp ));
+                return kResultTrue;
+            }
+            return kResultFalse;
+        }
+    }
     return EditControllerEx1::getParamValueByString( tag, string, valueNormalized );
+}
+
+tresult PLUGIN_API PluginController::notify( Steinberg::Vst::IMessage* message )
+{
+    if ( !message ) {
+        return Steinberg::kInvalidArgument;
+    }
+    if ( strcmp( message->getMessageID(), "setSampleRate" ) == 0 )
+    {
+        double rate = 0.0;
+        if ( message->getAttributes()->getFloat( "sampleRate", rate ) == Steinberg::kResultTrue ) {
+            this->_sampleRate = static_cast<float>( rate );
+        }
+        return Steinberg::kResultOk;
+    }
+    return Steinberg::Vst::EditController::notify( message );
 }
 
 //------------------------------------------------------------------------

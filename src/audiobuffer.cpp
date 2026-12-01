@@ -1,7 +1,7 @@
 /**
  * The MIT License (MIT)
  *
- * Copyright (c) 2013-2018 Igor Zinken - https://www.igorski.nl
+ * Copyright (c) 2013-2026 Igor Zinken - https://www.igorski.nl
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of
  * this software and associated documentation files (the "Software"), to deal in
@@ -59,7 +59,7 @@ float* AudioBuffer::getBufferForChannel( int aChannelNum )
 
 int AudioBuffer::mergeBuffers( AudioBuffer* aBuffer, int aReadOffset, int aWriteOffset, float aMixVolume )
 {
-    if ( aBuffer == 0 || aWriteOffset >= bufferSize )
+    if ( aBuffer == 0 || aWriteOffset >= bufferSize || aWriteOffset < 0 )
         return 0;
 
     int sourceLength     = aBuffer->bufferSize;
@@ -69,8 +69,9 @@ int AudioBuffer::mergeBuffers( AudioBuffer* aBuffer, int aReadOffset, int aWrite
 
     // keep writes within the bounds of this buffer
 
-    if (( aWriteOffset + writeLength ) >= bufferSize )
+   if ( writeLength > bufferSize - aWriteOffset ) {
         writeLength = bufferSize - aWriteOffset;
+    }
 
     int maxWriteOffset = aWriteOffset + writeLength;
     int c;
