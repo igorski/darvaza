@@ -30,6 +30,7 @@
 #include "pluginterfaces/vst/ivstmidicontrollers.h"
 
 #include "base/source/fstring.h"
+#include "base/source/fstreamer.h"
 
 #include "vstgui/uidescription/delegationcontroller.h"
 
@@ -178,105 +179,76 @@ tresult PLUGIN_API PluginController::terminate()
 tresult PLUGIN_API PluginController::setComponentState( IBStream* state )
 {
     // we receive the current state of the component (processor part)
-    if ( state )
-    {
-// --- AUTO-GENERATED SETSTATE START
-
-        float savedOddSpeed = 1.f;
-        if ( state->read( &savedOddSpeed, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedEvenSpeed = 1.f;
-        if ( state->read( &savedEvenSpeed, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedLinkGates = 1.f;
-        if ( state->read( &savedLinkGates, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedWaveform = 1.f;
-        if ( state->read( &savedWaveform, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedResampleRate = 1.f;
-        if ( state->read( &savedResampleRate, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedPlaybackRate = 1.f;
-        if ( state->read( &savedPlaybackRate, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedReverb = 1.f;
-        if ( state->read( &savedReverb, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedHarmonize = 1.f;
-        if ( state->read( &savedHarmonize, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedReverse = 1.f;
-        if ( state->read( &savedReverse, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedBitDepth = 1.f;
-        if ( state->read( &savedBitDepth, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedRandomSpeed = 1.f;
-        if ( state->read( &savedRandomSpeed, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-        float savedDryMix = 1.f;
-        if ( state->read( &savedDryMix, sizeof( float )) != kResultOk )
-            return kResultFalse;
-
-// --- AUTO-GENERATED SETSTATE END
-
-    int32 savedBypass = 0;
-    if ( state->read( &savedBypass, sizeof( int32 )) != kResultOk )
+    if ( !state )
         return kResultFalse;
 
-#if BYTEORDER == kBigEndian
+    IBStreamer streamer( state, kLittleEndian );
 
-// --- AUTO-GENERATED SETSTATE SWAP START
-     SWAP_32( savedOddSpeed )
-     SWAP_32( savedEvenSpeed )
-     SWAP_32( savedLinkGates )
-     SWAP_32( savedWaveform )
-     SWAP_32( savedResampleRate )
-     SWAP_32( savedPlaybackRate )
-     SWAP_32( savedReverb )
-     SWAP_32( savedHarmonize )
-     SWAP_32( savedReverse )
-     SWAP_32( savedBitDepth )
-     SWAP_32( savedRandomSpeed )
-     SWAP_32( savedDryMix )
+    float savedOddSpeed = 1.f;
+    if ( streamer.readFloat( savedOddSpeed ) == false )
+        return kResultFalse;
+    setParamNormalized( kOddSpeedId, savedOddSpeed );
 
-// --- AUTO-GENERATED SETSTATE SWAP END
+    float savedEvenSpeed = 1.f;
+    if ( streamer.readFloat( savedEvenSpeed ) == false )
+        return kResultFalse;
+    setParamNormalized( kEvenSpeedId, savedEvenSpeed );
 
-    SWAP_32( savedBypass );
+    float savedLinkGates = 1.f;
+    if ( streamer.readFloat( savedLinkGates ) == false )
+        return kResultFalse;
+    setParamNormalized( kLinkGatesId, savedLinkGates );
 
-#endif
-// --- AUTO-GENERATED SETSTATE SETPARAM START
-        setParamNormalized( kOddSpeedId, savedOddSpeed );
-        setParamNormalized( kEvenSpeedId, savedEvenSpeed );
-        setParamNormalized( kLinkGatesId, savedLinkGates );
-        setParamNormalized( kWaveformId, savedWaveform );
-        setParamNormalized( kResampleRateId, savedResampleRate );
-        setParamNormalized( kPlaybackRateId, savedPlaybackRate );
-        setParamNormalized( kReverbId, savedReverb );
-        setParamNormalized( kHarmonizeId, savedHarmonize );
-        setParamNormalized( kReverseId, savedReverse );
-        setParamNormalized( kBitDepthId, savedBitDepth );
-        setParamNormalized( kRandomSpeedId, savedRandomSpeed );
-        setParamNormalized( kDryMixId, savedDryMix );
+    float savedWaveform = 1.f;
+    if ( streamer.readFloat( savedWaveform ) == false )
+        return kResultFalse;
+    setParamNormalized( kWaveformId, savedWaveform );
 
-// --- AUTO-GENERATED SETSTATE SETPARAM END
+    float savedResampleRate = 1.f;
+    if ( streamer.readFloat( savedResampleRate ) == false )
+        return kResultFalse;
+    setParamNormalized( kResampleRateId, savedResampleRate );
 
-        setParamNormalized( kBypassId, savedBypass ? 1 : 0 );
+    float savedPlaybackRate = 1.f;
+    if ( streamer.readFloat( savedPlaybackRate ) == false )
+        return kResultFalse;
+    setParamNormalized( kPlaybackRateId, savedPlaybackRate );
 
-        state->seek( sizeof ( float ), IBStream::kIBSeekCur );
-    }
+    float savedReverb = 1.f;
+    if ( streamer.readFloat( savedReverb ) == false )
+        return kResultFalse;
+    setParamNormalized( kReverbId, savedReverb );
+
+    float savedHarmonize = 1.f;
+    if ( streamer.readFloat( savedHarmonize ) == false )
+        return kResultFalse;
+    setParamNormalized( kHarmonizeId, savedHarmonize );
+
+    float savedReverse = 1.f;
+    if ( streamer.readFloat( savedReverse ) == false )
+        return kResultFalse;
+    setParamNormalized( kReverseId, savedReverse );
+
+    float savedBitDepth = 1.f;
+    if ( streamer.readFloat( savedBitDepth ) == false )
+        return kResultFalse;
+    setParamNormalized( kBitDepthId, savedBitDepth );
+
+    float savedRandomSpeed = 1.f;
+    if ( streamer.readFloat( savedRandomSpeed ) == false )
+        return kResultFalse;
+    setParamNormalized( kRandomSpeedId, savedRandomSpeed );
+
+    float savedDryMix = 1.f;
+    if ( streamer.readFloat( savedDryMix ) == false )
+        return kResultFalse;
+    setParamNormalized( kDryMixId, savedDryMix );
+
+    int32 savedBypass = 0;
+    if ( streamer.readInt32( savedBypass ) == false )
+        return kResultFalse;
+    setParamNormalized( kBypassId, savedBypass ? 1 : 0 );
+
     return kResultOk;
 }
 
@@ -309,41 +281,44 @@ IController* PluginController::createSubController( UTF8StringPtr name,
 //------------------------------------------------------------------------
 tresult PLUGIN_API PluginController::setState( IBStream* state )
 {
-    tresult result = kResultFalse;
+    IBStreamer streamer( state, kLittleEndian );
 
     int8 byteOrder;
-    if (( result = state->read( &byteOrder, sizeof( int8 ))) != kResultTrue )
-        return result;
+	if ( streamer.readInt8( byteOrder ) == false )
+		return kResultFalse;
+	if ( streamer.readRaw( defaultMessageText, 128 * sizeof( TChar )) == false )
+		return kResultFalse;
 
-    if (( result = state->read( defaultMessageText, 128 * sizeof( TChar ))) != kResultTrue )
-        return result;
+	// if the byteorder doesn't match, byte swap the text array ...
+	if ( byteOrder != BYTEORDER ) {
+		for ( int32 i = 0; i < 128; i++ ) {
+			SWAP_16( defaultMessageText[ i ]);
+		}
+	}
 
-    // if the byteorder doesn't match, byte swap the text array ...
-    if ( byteOrder != BYTEORDER )
-    {
-        for ( int32 i = 0; i < 128; i++ )
-            SWAP_16( defaultMessageText[ i ])
-    }
+	// update our editors
+	for ( auto & uiMessageController : uiMessageControllers )
+		uiMessageController->setMessageText( defaultMessageText );
 
-    // update our editors
-    for ( UIMessageControllerList::iterator it = uiMessageControllers.begin (), end = uiMessageControllers.end (); it != end; ++it )
-        ( *it )->setMessageText( defaultMessageText );
-
-    return result;
+	return kResultTrue;
 }
 
 //------------------------------------------------------------------------
 tresult PLUGIN_API PluginController::getState( IBStream* state )
 {
     // here we can save UI settings for example
+	// as we save a Unicode string, we must know the byteorder when setState is called
 
-    // as we save a Unicode string, we must know the byteorder when setState is called
-    int8 byteOrder = BYTEORDER;
-    if ( state->write( &byteOrder, sizeof( int8 )) == kResultTrue )
-    {
-        return state->write( defaultMessageText, 128 * sizeof( TChar ));
-    }
-    return kResultFalse;
+	IBStreamer streamer( state, kLittleEndian );
+
+	int8 byteOrder = BYTEORDER;
+	if ( streamer.writeInt8( byteOrder ) == false )
+		return kResultFalse;
+
+	if ( streamer.writeRaw( defaultMessageText, 128 * sizeof( TChar )) == false )
+		return kResultFalse;
+
+	return kResultTrue;
 }
 
 //------------------------------------------------------------------------
@@ -370,7 +345,7 @@ tresult PLUGIN_API PluginController::setParamNormalized( ParamID tag, ParamValue
 //------------------------------------------------------------------------
 tresult PLUGIN_API PluginController::getParamStringByValue( ParamID tag, ParamValue valueNormalized, String128 string )
 {
-    char text[32];
+    char text[ 32 ];
     float tmpValue;
     // these controls are floating point values in 0 - 1 range, we can
     // simply read the normalized value which is in the same range
